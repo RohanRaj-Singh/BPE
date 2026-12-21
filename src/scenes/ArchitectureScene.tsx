@@ -64,30 +64,6 @@ function wrapLabel(label: string, maxChars: number): string[] {
   return best ? [best[0], best[1]] : [label];
 }
 
-export function ArchitectureIntakeScene() {
-  return (
-    <ArchitectureWorkflowScene
-      num="22"
-      focus="intake"
-      title="Workflow A — BP-01 lead intake"
-      subtitle="Website form → webhook → validate & score → duplicate & consent gates → Sheets → human reviewer."
-      status="Prototype · internal reviewer notification only"
-    />
-  );
-}
-
-export function ArchitectureMonitorScene() {
-  return (
-    <ArchitectureWorkflowScene
-      num="23"
-      focus="monitor"
-      title="Workflow B — BP-02 daily monitor"
-      subtitle="A separate scheduled workflow reads Follow_Up_Queue, flags overdue items and alerts the owner."
-      status="Separate workflow · daily schedule trigger"
-    />
-  );
-}
-
 export function InsideAutomationScene() {
   const [focus, setFocus] = useState<ArchWorkflow>('intake');
   const { playCue } = usePresentation();

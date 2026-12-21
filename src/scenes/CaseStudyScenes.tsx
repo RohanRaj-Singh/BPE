@@ -3,78 +3,7 @@ import { SourceCitation } from '../components/Citation';
 import { CASIO_HUBSPOT_FIRST_YEAR, CASIO_HUBSPOT_RECENT } from '../content/research';
 
 /* -------------------------------------------------------------------------- */
-/* Casio 1 — old system landscape + documented limits                        */
-/* -------------------------------------------------------------------------- */
-
-export function CaseOldSystemScene() {
-  return (
-    <SceneFrame
-      section="Casio case study"
-      title="The old customer-management system and its limits"
-      subtitle="A conceptual view from the published case study — documented limits kept separate from derived process implications."
-    >
-      <div className="flex h-full flex-col">
-        <div className="grid min-h-0 flex-1 grid-cols-12 gap-8">
-          <section className="col-span-7 flex flex-col justify-center border-r border-ink/20 pr-8">
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-blue">
-              Previous arrangement · conceptual
-            </div>
-            <div className="mt-4 flex items-center gap-3">
-              <div className="border border-ink/25 px-3 py-3">
-                <div className="font-display text-[26px] font-semibold uppercase leading-none text-ink">Prospects</div>
-                <div className="mt-1 text-[12.5px] text-ink-3">inbound interest</div>
-              </div>
-              <span className="text-[20px] text-ink/35" aria-hidden="true">→</span>
-              <div className="flex flex-1 flex-col gap-2">
-                <div className="border-t-2 border-blue px-3 py-2">
-                  <div className="font-display text-[25px] font-semibold uppercase leading-none text-ink">Custom-built CRM</div>
-                  <p className="mt-1 text-[13px] leading-[1.3] text-ink-2">No clear prospect picture from first touch to closed deal.</p>
-                </div>
-                <div className="border-t-2 border-amber px-3 py-2">
-                  <div className="font-display text-[25px] font-semibold uppercase leading-none text-ink">Marketo</div>
-                  <p className="mt-1 text-[13px] leading-[1.3] text-ink-2">Difficult and inefficient to use for marketing automation.</p>
-                </div>
-              </div>
-              <span className="text-[20px] text-ink/35" aria-hidden="true">↔</span>
-              <div className="border border-ink/25 px-3 py-3">
-                <div className="font-display text-[24px] font-semibold uppercase leading-none text-ink">Marketing ↔ Sales</div>
-                <div className="mt-1 text-[12.5px] text-ink-3">coordination needed</div>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center gap-3 border-y-2 border-red py-2.5">
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-red">Visibility gap</span>
-              <span className="h-px flex-1 bg-red/50" aria-hidden="true" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">first touch → closed deal</span>
-            </div>
-            <p className="mt-3 text-[12.5px] leading-[1.38] text-ink-3">
-              Integration details between the old systems are not specified in the public case study; no old CRM modules or
-              schemas are invented.
-            </p>
-          </section>
-
-          <aside className="col-span-5 flex flex-col justify-center">
-            <div className="border-t-2 border-amber pt-3">
-              <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-amber">
-                Documented limits & derived implications
-              </div>
-              <ul className="mt-3 space-y-2.5 text-[14.5px] leading-[1.34] text-ink-2">
-                <li><span className="font-semibold text-ink">Documented:</span> no clear end-to-end prospect visibility; automation difficult to use.</li>
-                <li><span className="font-semibold text-ink">Documented need:</span> more relevant, timely communication; efficient automation; smoother sales handover.</li>
-                <li><span className="font-semibold text-ink">Derived:</span> harder journey management, handoff friction and pressure on staff/resources.</li>
-                <li><span className="font-semibold text-ink">Not claimed:</span> incidents, cycle times, baselines, old CRM architecture or platform-only causation.</li>
-              </ul>
-            </div>
-          </aside>
-        </div>
-        <SourceCitation ids={['hubspotCasio']} note="Conceptual old-system view and derived process implications — not a verified Casio technical architecture." />
-      </div>
-    </SceneFrame>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Casio 2 — HubSpot decision + old/new + migration                           */
+/* Scene 2 — The transformation                                               */
 /* -------------------------------------------------------------------------- */
 
 const MAPPING = [
@@ -123,7 +52,7 @@ export function CaseTransformationScene() {
 
           <aside className="col-span-5 flex flex-col justify-center">
             <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-blue">
-              Migration & implementation
+              Migration &amp; implementation
             </div>
             <div className="mt-3 space-y-1.5">
               {MIGRATION.map(([num, label]) => (
@@ -156,60 +85,7 @@ export function CaseTransformationScene() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Casio 3 — redesigned process architecture                                  */
-/* -------------------------------------------------------------------------- */
-
-const CASE_PROCESS = [
-  ['01', 'Capture', 'Landing pages, smart CTAs, forms'],
-  ['02', 'Auto-register', 'Form completion adds a contact'],
-  ['03', 'Segment & personalise', 'Lists + tailored email content'],
-  ['04', 'Automate', 'Nurture and abandoned-cart workflows'],
-  ['05', 'Sales handover', 'Connected CRM and deal pipelines'],
-  ['06', 'Monitor', 'Dashboards; revenue feedback loop'],
-];
-
-export function CaseProcessRedesignScene() {
-  return (
-    <SceneFrame
-      section="Casio case study"
-      title="Redesigning the customer journey as a process"
-      subtitle="A connected process architecture derived from the public case — not Casio’s internal BPMN diagrams."
-    >
-      <div className="flex h-full flex-col">
-        <div className="flex min-h-0 flex-1 flex-col justify-center">
-          <div className="grid grid-cols-6 gap-4">
-            {CASE_PROCESS.map(([num, label, sub], i) => (
-              <div key={num} className={cx('relative flex flex-col border-t-2 pt-2.5', i < 2 ? 'border-blue' : i < 4 ? 'border-amber' : 'border-ink/50')}>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[10px] font-semibold text-red">{num}</span>
-                  {i < CASE_PROCESS.length - 1 ? <span className="text-[15px] text-ink/30" aria-hidden="true">→</span> : null}
-                </div>
-                <h2 className="mt-1.5 font-display text-[27px] font-semibold uppercase leading-[0.92] text-ink">{label}</h2>
-                <p className="mt-1.5 text-[13px] leading-[1.32] text-ink-3">{sub}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-7 flex items-center gap-3 border-y border-ink/25 py-2.5">
-            <span className="text-[18px] leading-none text-blue" aria-hidden="true">↺</span>
-            <p className="text-[15.5px] leading-[1.35] text-ink-2">
-              Reporting feeds back into segmentation, workflow and sales-alignment decisions — monitoring closes the process loop.
-            </p>
-          </div>
-          <p className="mt-3 text-[13.5px] leading-[1.38] text-ink-3">
-            <span className="font-semibold text-ink-2">Analytical reconstruction:</span> documented activities and their logical
-            relationships; exact internal triggers, rules and task sequences are not published. Marketing activity is included
-            only where it explains process redesign.
-          </p>
-        </div>
-        <SourceCitation ids={['hubspotCasio']} />
-      </div>
-    </SceneFrame>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Casio 4 — concise results visualisation                                    */
+/* Scene 3 — Results and the BPE connection                                   */
 /* -------------------------------------------------------------------------- */
 
 const REVENUE = [

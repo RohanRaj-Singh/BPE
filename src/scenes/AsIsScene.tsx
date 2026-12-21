@@ -20,28 +20,6 @@ import { BPMN_MODELS, stepDurations, type BpmnProcessKey } from '../content/bpmn
 import { useSequence } from '../lib/useSequence';
 import { usePresentation } from '../state/PresentationContext';
 
-export function AsIsBp01Scene() {
-  return (
-    <AsIsProcessScene
-      num="13"
-      processKey="BP-01"
-      title="AS-IS BP-01 — capture & registration"
-      subtitle="Reconstructed baseline, not observed practice. Sequence flows stay inside a pool; message flows cross between pools."
-    />
-  );
-}
-
-export function AsIsBp02Scene() {
-  return (
-    <AsIsProcessScene
-      num="14"
-      processKey="BP-02"
-      title="AS-IS BP-02 — nurturing & conversion"
-      subtitle="Reconstructed baseline, not observed practice. Sequence flows stay inside a pool; message flows cross between pools."
-    />
-  );
-}
-
 export function AsIsModelsScene() {
   const [processKey, setProcessKey] = useState<BpmnProcessKey>('BP-01');
   const { playCue } = usePresentation();
@@ -78,32 +56,6 @@ export function AsIsModelsScene() {
           ))}
         </div>
       }
-    >
-      <div className="flex h-full flex-col">
-        <BpmnPanel key={processKey} processKey={processKey} />
-      </div>
-    </SceneFrame>
-  );
-}
-
-function AsIsProcessScene({
-  num,
-  processKey,
-  title,
-  subtitle,
-}: {
-  num: string;
-  processKey: BpmnProcessKey;
-  title: string;
-  subtitle: string;
-}) {
-  return (
-    <SceneFrame
-      num={num}
-      section="AS-IS process models"
-      title={title}
-      subtitle={subtitle}
-      right={<span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-red">Reconstructed baseline · BPMN 2.0</span>}
     >
       <div className="flex h-full flex-col">
         <BpmnPanel key={processKey} processKey={processKey} />

@@ -13,194 +13,9 @@ import {
   StartEvent,
   Task,
 } from '../components/bpmn';
-import { BPMN_MODEL_METRICS } from '../content/bpmn';
 
 /* -------------------------------------------------------------------------- */
-/* BPMN primer                                                                */
-/* -------------------------------------------------------------------------- */
-
-const PRIMER = [
-  {
-    title: 'Pool & lanes',
-    body: 'A pool is a participant; lanes split roles. Sequence flow never crosses a pool boundary.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <rect x="4" y="4" width="112" height="56" stroke="#1c1f1b" strokeWidth="1.4" />
-        <line x1="4" y1="32" x2="116" y2="32" stroke="#1c1f1b" strokeWidth="1" />
-        <rect x="4" y="4" width="20" height="56" fill="rgba(28,31,27,0.06)" stroke="#1c1f1b" strokeWidth="1" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Start & end events',
-    body: 'Start events trigger the process; end events are outcomes. A timer start launches scheduled monitoring.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <circle cx="34" cy="32" r="15" stroke="#456787" strokeWidth="1.6" />
-        <circle cx="86" cy="32" r="15" stroke="#3b6b51" strokeWidth="2.4" />
-        <circle cx="86" cy="32" r="10" stroke="#3b6b51" strokeWidth="1" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Task',
-    body: 'A task is an activity performed by a role or system. Human and automated tasks share the same notation.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <rect x="14" y="16" width="92" height="32" rx="4" fill="#f7f3eb" stroke="#456787" strokeWidth="1.5" />
-        <line x1="34" y1="28" x2="86" y2="28" stroke="#565c53" strokeWidth="1" />
-        <line x1="42" y1="37" x2="78" y2="37" stroke="#565c53" strokeWidth="1" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Gateway',
-    body: 'A gateway splits or merges flow. Every branch is labelled and exclusive, or explicitly parallel.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <path d="M60 8 L93 32 L60 56 L27 32 Z" fill="#f7f3eb" stroke="#8b611d" strokeWidth="1.6" />
-        <path d="M53 25 L67 39 M67 25 L53 39" stroke="#8b611d" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Sequence flow',
-    body: 'A solid arrow orders activities inside one pool. It cannot connect work in two separate pools.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <line x1="12" y1="32" x2="94" y2="32" stroke="#565c53" strokeWidth="1.6" />
-        <path d="M94 32 l-14 -7 v14 Z" fill="#565c53" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Message flow',
-    body: 'A dashed line crosses pool boundaries: inquiry submission, correction request, customer response.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <circle cx="14" cy="32" r="4" stroke="#456787" strokeWidth="1.4" />
-        <line x1="18" y1="32" x2="96" y2="32" stroke="#456787" strokeWidth="1.6" strokeDasharray="6 6" />
-        <path d="M98 32 L86 26 M98 32 L86 38" stroke="#456787" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Data object & store',
-    body: 'Data objects travel with a task; data stores persist records: Lead_Register and Follow_Up_Queue.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <path d="M12 16 H42 L48 22 V50 H12 Z" fill="#f7f3eb" stroke="#456787" strokeWidth="1.4" />
-        <path d="M42 16 V22 H48" stroke="#456787" strokeWidth="1.2" />
-        <path d="M74 20 V28 A18 6 0 0 0 110 28 V20" fill="#f7f3eb" stroke="#3b6b51" strokeWidth="1.4" />
-        <ellipse cx="92" cy="20" rx="18" ry="6" fill="#efeae0" stroke="#3b6b51" strokeWidth="1.4" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Boundary event',
-    body: 'Attached to a task: an error interrupts save/transfer; a timer flags an overdue follow-up.',
-    symbol: (
-      <svg viewBox="0 0 120 64" className="h-14 w-[120px]" fill="none" aria-hidden="true">
-        <rect x="16" y="18" width="62" height="28" rx="4" fill="#f7f3eb" stroke="#456787" strokeWidth="1.4" />
-        <circle cx="88" cy="46" r="12" fill="#f7f3eb" stroke="#b23a24" strokeWidth="1.6" />
-        <circle cx="88" cy="46" r="8.5" stroke="#b23a24" strokeWidth="1" />
-        <path d="M88 40 V46 L93 49" stroke="#b23a24" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-];
-
-export function BpmnPrimerScene() {
-  return (
-    <SceneFrame
-      section="AS-IS BPMN"
-      title="Reading BPMN through the lead process"
-      subtitle="Core notation used in the BP-01 and BP-02 models — each symbol has a precise process meaning."
-    >
-      <div className="flex h-full flex-col">
-        <div className="grid min-h-0 flex-1 grid-cols-4 gap-x-7 gap-y-4">
-          {PRIMER.map((item) => (
-            <article key={item.title} className="flex min-h-0 flex-col border-t border-ink/25 pt-2">
-              <div className="flex items-center gap-4">
-                {item.symbol}
-                <h2 className="font-display text-[28px] font-semibold uppercase leading-[0.9] text-ink">{item.title}</h2>
-              </div>
-              <p className="mt-1.5 text-[14.5px] leading-[1.36] text-ink-2">{item.body}</p>
-            </article>
-          ))}
-        </div>
-        <p className="mt-3 shrink-0 border-t border-ink/20 pt-2 text-[13px] leading-[1.38] text-ink-3">
-          <span className="font-semibold text-ink-2">Rule of the model:</span> sequence flows stay inside one pool; message flows
-          cross pools; boundary events show exceptions; dotted associations link data to the tasks that read or write it.
-        </p>
-      </div>
-    </SceneFrame>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* AS-IS walkthrough synthesis                                                */
-/* -------------------------------------------------------------------------- */
-
-export function BpmnAsIsWalkthroughScene() {
-  const bp01 = BPMN_MODEL_METRICS['BP-01'];
-  const bp02 = BPMN_MODEL_METRICS['BP-02'];
-  return (
-    <SceneFrame
-      section="AS-IS BPMN"
-      title="Handoffs, exceptions and data across the AS-IS models"
-      subtitle="What the BP-01 and BP-02 walkthroughs reveal — read from the reconstructed models, not assumed from the case."
-    >
-      <div className="flex h-full flex-col">
-        <div className="grid min-h-0 flex-1 grid-cols-12 gap-8">
-          <section className="col-span-4 flex flex-col border-r border-ink/20 pr-6">
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-blue">
-              Handoffs across pools
-            </div>
-            <ul className="mt-3 space-y-3 text-[15px] leading-[1.36] text-ink-2">
-              <li><span className="font-semibold text-ink">BP-01:</span> inquiry submission crosses from the customer pool into the business; correction requests cross back when validation fails.</li>
-              <li><span className="font-semibold text-ink">BP-02:</span> permitted outbound communication crosses to the customer; the reply returns across the pool boundary.</li>
-              <li><span className="font-semibold text-ink">Sales escalation:</span> a sales task is created explicitly — a human handoff, not an informal favour.</li>
-            </ul>
-            <div className="mt-auto border-t border-ink/20 pt-2 font-mono text-[10px] leading-[1.45] text-ink-4">
-              BP-01: {bp01.tasks} tasks · {bp01.gateways} gateways · {bp01.messageFlows} message flows · {bp01.boundaryEvents} boundary event<br />
-              BP-02: {bp02.tasks} tasks · {bp02.gateways} gateways · {bp02.messageFlows} message flows · {bp02.boundaryEvents} boundary event
-            </div>
-          </section>
-
-          <section className="col-span-4 flex flex-col border-r border-ink/20 pr-6">
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-amber">
-              Exception paths modelled
-            </div>
-            <ul className="mt-3 space-y-3 text-[15px] leading-[1.36] text-ink-2">
-              <li><span className="font-semibold text-ink">BP-01 validation:</span> invalid inquiry ends without a lead row; the customer must correct and resubmit.</li>
-              <li><span className="font-semibold text-ink">BP-01 error boundary:</span> save/transfer failure logs the error and recovers manually — “Not registered”, not silently lost.</li>
-              <li><span className="font-semibold text-ink">BP-02 permission & response:</span> non-contactable or unpermitted leads are retained or suppressed; no response is explicit and follow-up is bounded to an attempt limit.</li>
-              <li><span className="font-semibold text-ink">BP-02 overdue timer:</span> an open follow-up past its due date interrupts the task, notifies the owner and escalates.</li>
-            </ul>
-          </section>
-
-          <section className="col-span-4 flex flex-col">
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-violet">
-              Data & control dependencies
-            </div>
-            <ul className="mt-3 space-y-3 text-[15px] leading-[1.36] text-ink-2">
-              <li><span className="font-semibold text-ink">Data records:</span> inquiry form data, duplicate review outcome, consent and contact preference, interaction history, follow-up task/outcome.</li>
-              <li><span className="font-semibold text-ink">Data stores:</span> the shared lead register persists records and outcomes with a reason.</li>
-              <li><span className="font-semibold text-ink">Control signal:</span> human review appears at duplicate checks, permission outcomes, response assessment and final sales qualification.</li>
-            </ul>
-            <p className="mt-auto border-l-2 border-amber pl-3 text-[13.5px] leading-[1.36] text-ink-3">
-              Reconstructed baseline: role ownership, volumes and actual failure frequencies remain unvalidated and need business-owner sign-off.
-            </p>
-          </section>
-        </div>
-      </div>
-    </SceneFrame>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* TO-BE BPMN model                                                           */
+/* Scene 9 — The TO-BE process                                                */
 /* -------------------------------------------------------------------------- */
 
 export function ToBeBpmnScene() {
@@ -222,11 +37,11 @@ export function ToBeBpmnScene() {
               <BpmnDefs />
 
               {/* Pools & lanes */}
-              <PoolFrame x={2} y={2} w={1396} h={86} label="Prospective customer" labelW={30} />
+              <PoolFrame x={2} y={2} w={1396} h={86} label="Customer" labelW={30} />
               <PoolFrame x={2} y={98} w={1396} h={462} label="Online retail business · TO-BE reconstructed" labelW={30} />
               <Lane x={32} y={98} w={1366} h={214} label="BP-01 · n8n intake workflow" labelW={28} first />
-              <Lane x={32} y={312} w={1366} h={146} label="BP-01 / BP-02 · Human review & sales" labelW={28} />
-              <Lane x={32} y={458} w={1366} h={102} label="BP-02 · daily monitor" labelW={28} />
+              <Lane x={32} y={312} w={1366} h={146} label="Human review & sales" labelW={28} />
+              <Lane x={32} y={458} w={1366} h={102} label="BP-02 daily monitor" labelW={28} />
 
               {/* Customer pool */}
               <StartEvent id="c-start" cx={58} cy={44} state="normal" />
