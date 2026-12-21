@@ -10,6 +10,7 @@ import {
   type PresetKey,
 } from '../content/leadDemo';
 import { OUTCOME_META, runLead, type LeadInput, type LeadRun } from '../lib/leadEngine';
+import { WEBHOOK_URL, buildPayload, sendToWebhook, validatePayload, type WebhookResult } from '../lib/n8nWebhook';
 import { useSequence } from '../lib/useSequence';
 import { usePresentation } from '../state/PresentationContext';
 
@@ -214,6 +215,8 @@ export function LeadLabScene() {
   const [input, setInput] = useState<LeadInput>(DEMO_PRESETS[0].input);
   const [presetKey, setPresetKey] = useState<PresetKey | null>('A');
   const [runId, setRunId] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [webhook, setWebhook] = useState<WebhookResult | null>(null);
 
   const run = useMemo(() => runLead(input, SYNTHETIC_REGISTER), [input]);
   const trace = useMemo(() => buildTrace(run), [run]);
@@ -244,7 +247,34 @@ export function LeadLabScene() {
     setInput(DEMO_PRESETS[0].input);
     setPresetKey(DEMO_PRESETS[0].key);
     setRunId((r) => r + 1);
+    setWebhook(null);
     playCue('tick');
+  };
+
+  const sendToN8n = async () => {
+    const payload = buildPayload(input);
+    const issues = validatePayload(payload);
+    if (issues.length > 0) {
+      setWebhook({
+        ok: false,
+        status: 0,
+        statusText: 'Blocked before sending',
+        body: issues.join(' '),
+        durationMs: 0,
+        at: new Date().toISOString(),
+        target: WEBHOOK_URL,
+      });
+      playCue('block');
+      return;
+    }
+
+    setSending(true);
+    setWebhook(null);
+    playCue('open');
+    const result = await sendToWebhook(payload);
+    setWebhook(result);
+    setSending(false);
+    playCue(result.ok ? 'success' : 'block');
   };
 
   const queue = run.queueItem;
@@ -307,7 +337,7 @@ export function LeadLabScene() {
       num="12"
       section="Automation"
       title="Working prototype demonstration"
-      subtitle="Representative synthetic scenarios processed by the implemented deterministic rule engine — browser simulation only, not n8n execution evidence."
+      subtitle="Evaluate the rule engine in-browser, then send the same synthetic payload to the live n8n webhook."
       right={<span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-amber">Synthetic test enquiries · .test domain only</span>}
     >
       <div className="grid h-full grid-cols-12 gap-8">
@@ -482,6 +512,14 @@ export function LeadLabScene() {
               </button>
               <button
                 type="button"
+                onClick={sendToN8n}
+                disabled={sending}
+                className="flex h-10 shrink-0 items-center justify-center gap-2 border border-blue px-4 font-display text-[15px] font-semibold uppercase tracking-[0.02em] text-blue transition hover:bg-blue/[0.08] active:translate-y-px disabled:opacity-50"
+              >
+                {sending ? 'Sending…' : 'Send to n8n'}
+              </button>
+              <button
+                type="button"
                 onClick={reset}
                 title="Reset to Preset A"
                 aria-label="Reset to Preset A"
@@ -490,6 +528,38 @@ export function LeadLabScene() {
                 Reset A
               </button>
             </div>
+
+            {webhook ? (
+              <div
+                className={cx(
+                  'mt-2 shrink-0 border px-3 py-2 font-mono text-[10.5px] leading-[1.45]',
+                  webhook.ok ? 'border-mint bg-mint/[0.06] text-mint' : 'border-red bg-red/[0.05] text-red',
+                )}
+              >
+                <span className="font-semibold uppercase tracking-[0.06em]">
+                  n8n webhook {webhook.ok ? 'accepted' : 'failed'}
+                </span>{' '}
+                <span className="text-ink-3">
+                  HTTP {webhook.status} {webhook.statusText} · {webhook.durationMs} ms · {webhook.at}
+                </span>
+                {webhook.body ? (
+                  <div className="mt-1 break-all text-ink-2">
+                    <span className="text-ink-4">Response:</span> {webhook.body}
+                  </div>
+                ) : null}
+                {webhook.ok ? (
+                  <div className="mt-1 text-ink-3">
+                    The workflow accepted the submission (HTTP {webhook.status}). The webhook acknowledges receipt only —
+                    check the n8n execution and the lead sheet for the validation, duplicate and consent outcome.
+                  </div>
+                ) : (
+                  <div className="mt-1 text-ink-3">
+                    Target: <span className="text-ink-2">{webhook.target}</span> — if this is a CORS block, add the app origin to
+                    the webhook’s Allowed Origins.
+                  </div>
+                )}
+              </div>
+            ) : null}
           </section>
         </div>
 
@@ -571,7 +641,9 @@ export function LeadLabScene() {
           <section className="shrink-0 border-t border-ink/25 pt-2.5">
             <div className="flex items-baseline justify-between gap-4 pb-2">
               <span className="font-display text-[23px] font-semibold uppercase leading-none tracking-[0.005em] text-ink">What the workflow would do</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-4">simulation only · nothing is written</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-4">
+                rule engine · browser evaluation
+              </span>
             </div>
             <div className="grid grid-cols-4 gap-4">
               {consequences.map((c) => {
